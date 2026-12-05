@@ -21,7 +21,7 @@ app.get('/', (req, res) => {
 });
 
 // CREATE - Add a new transaction
-app.post('/api/transactions', async (req, res) => {
+app.post('/api/transactions', async (req, res, next) => {
     try {
         const transaction = await Transaction.create(req.body);
 
@@ -30,9 +30,7 @@ app.post('/api/transactions', async (req, res) => {
             transaction
         });
     } catch (err) {
-        res.status(400).json({
-            error: err.message
-        });
+        next(err);
     }
 });
 
@@ -79,7 +77,7 @@ app.get('/api/transactions/:id', async (req, res) => {
 });
 
 // UPDATE - Update a transaction by ID
-app.put('/api/transactions/:id', async (req, res) => {
+app.put('/api/transactions/:id', async (req, res, next) => {
     try {
         if (!mongoose.isValidObjectId(req.params.id)) {
             return res.status(400).json({
@@ -107,9 +105,7 @@ app.put('/api/transactions/:id', async (req, res) => {
             transaction
         });
     } catch (err) {
-        res.status(400).json({
-            error: err.message
-        });
+        next(err);
     }
 });
 
@@ -148,6 +144,22 @@ app.use((req, res) => {
     res.status(404).json({
         error: `Route not found: ${req.method} ${req.originalUrl}`
     });
+});
+
+// Centralized error handling for invalid input and unexpected failures
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err.name === 'ValidationError' || err.name === 'CastError') {
+        return res.status(400).json({ error: err.message });
+    }
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'Invalid JSON request body' });
+    }
+    if (err.status === 413) {
+        return res.status(413).json({ error: 'Request body is too large' });
+    }
+    console.error(err.message);
+    res.status(500).json({ error: 'Internal server error' });
 });
 
 // Start server only after MongoDB connects
