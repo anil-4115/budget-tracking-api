@@ -41,7 +41,7 @@ budget-tracking-api/
 │   ├── server.js
 │   ├── Transaction.js
 │   ├── package.json
-│   └── .env
+│   └── .env (local only; never commit)
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -51,7 +51,7 @@ budget-tracking-api/
 └── .gitignore
 ```
 
-*Adjust the structure if your actual repository contains different files.*
+
 
 ## REST API Endpoints
 
@@ -148,6 +148,53 @@ npm run dev
 ```
 
 Open the local URL displayed by Vite.
+
+## Assignment 6 — REST API Development with MongoDB and Postman
+
+The backend demonstrates REST resource URLs, HTTP methods, JSON request/response bodies, status codes, MongoDB integration and Mongoose validation.
+
+### Mongoose schema
+
+Implemented in `backend/Transaction.js`.
+
+| Field | Type | Validation/default |
+|---|---|---|
+| title | String | Required, trimmed |
+| amount | Number | Required, minimum 0.01 |
+| type | String | Required, income or expense |
+| category | String | Required, trimmed |
+| date | Date | Defaults to current date |
+| description | String | Defaults to empty string |
+
+Mongoose automatically maintains createdAt and updatedAt timestamps. POST validates on creation; PUT enables runValidators.
+
+### Postman verification checklist
+
+Use the deployed backend URL above, select Body → raw → JSON for POST and PUT, and use the ID returned by POST for subsequent requests.
+
+| Test | Expected HTTP status |
+|---|---|
+| POST valid transaction | 201 |
+| GET all transactions | 200 |
+| GET existing ID | 200 |
+| PUT existing ID with valid fields | 200 |
+| DELETE existing ID | 200 |
+| POST empty title, negative amount or invalid type | 400 |
+| PUT negative amount | 400 |
+| GET /api/transactions/invalid-id | 400 |
+| GET /api/transactions/000000000000000000000000 (if absent) | 404 |
+| GET /unknown | 404 |
+| POST malformed JSON | 400 |
+
+Example invalid POST body:
+
+```json
+{"title":"","amount":-500,"type":"invalid","category":"Food","date":"2026-12-05"}
+```
+
+The API returns JSON errors for validation failures, malformed JSON, invalid IDs, missing records and unknown routes. Unexpected errors return HTTP 500; oversized bodies return 413 through centralized error handling.
+
+The successful CRUD tests are documented in the assignment report. Repeat the negative tests against the deployed version and capture actual responses before marking them as passed.
 
 ## Database Integration
 
