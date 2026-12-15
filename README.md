@@ -147,7 +147,13 @@ npm install
 npm run dev
 ```
 
-Open the local URL displayed by Vite.
+Before starting Vite, create `frontend/.env.local` with the local API base URL:
+
+```dotenv
+VITE_API_URL=http://localhost:3000/api
+```
+
+The value includes `/api`. Without this setting, the frontend defaults to the hosted API. Restart Vite after changing the variable, then open the local URL displayed in the terminal. Keep MongoDB credentials in the backend environment only.
 
 ## Assignment 6 — REST API Development with MongoDB and Postman
 
@@ -170,7 +176,7 @@ Mongoose automatically maintains createdAt and updatedAt timestamps. POST valida
 
 ### Postman verification checklist
 
-Use the deployed backend URL above, select Body → raw → JSON for POST and PUT, and use the ID returned by POST for subsequent requests.
+Use a local backend connected to a disposable database for tests that create, edit, or delete data. Select Body → raw → JSON for POST and PUT, and use the ID returned by POST for subsequent requests.
 
 | Test | Expected HTTP status |
 |---|---|
